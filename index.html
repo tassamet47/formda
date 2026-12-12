@@ -16,13 +16,20 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta property="og:title" content="Formda — Her gün 10 dakikada daha fit">
 <meta property="og:description" content="Isınma, güç, kardiyo ve bir sağlıklı alışkanlık. Ekipmansız, evde, her gün küçük bir adım.">
-<meta property="og:image" content="icon-512.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tassamet47.github.io/formda/">
+<meta property="og:image" content="https://tassamet47.github.io/formda/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="tr_TR">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
 <!-- Kutlama efekti: github.com/catdad/canvas-confetti (ISC) -->
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
 <script src="data.js"></script>
+<script src="share.js"></script>
 <style>
 :root{
   --bg:#F2F5FB; --surface:#FFFFFF; --surface-2:#EAF0FA; --ink:#0C1730; --muted:#5E6B85; --line:#DCE3F0;
@@ -273,6 +280,9 @@ details.tbl td:last-child{text-align:right;font-weight:700}
 .badge-it b{display:block;font-size:13px;margin-top:6px;line-height:1.25}
 .badge-it span{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.3}
 .badge-it.lock{opacity:.45;filter:grayscale(1)}
+button.badge-it{font:inherit;color:inherit;width:100%;cursor:pointer;transition:transform .1s}
+button.badge-it:active{transform:scale(.96)}
+.share-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
 .journal-item{padding:12px 0;border-top:1px solid var(--line)}
 .journal-item:first-child{border-top:0}
 .journal-item .d{font-size:12.5px;color:var(--muted);font-weight:600}
@@ -330,6 +340,12 @@ ol.howto li::marker{font-weight:700;color:var(--accent)}
 // Bağış bağlantısı (Shopier: "Bir Kahve Ismarla – Her Gün 1 Proje")
 const DONATE_URL = "https://www.shopier.com/TheGELISIM/54128400";
 const KEY = "formda-v1";
+const SITE_URL = "https://tassamet47.github.io/formda/";
+// Paylaşım kartı ayarları (share.js)
+if(window.Paylas) Paylas.init({name:"Formda",slug:"formda",url:SITE_URL,logo:"💪",c1:"#1747D6",c2:"#2F6BFF",deep:"#0C1E4A",sun:"#FF5A3C",
+  display:"Rubik",sans:"DM Sans",pitch:"Her gün 10 dakikada daha fit · ücretsiz",
+  invite:"Her gün 10 dakika evde, ekipmansız antrenman yapıyorum. Ücretsiz ve reklamsız, sen de katıl 👇"});
+const MILESTONES = [3,7,14,21,30,50,75,100,150,200,250,300,365];
 const MAX_SWAPS = 2;
 const WARM_SECS = 30;          // her ısınma hareketi kaç saniye
 const TEST_EVERY = 7;          // kaç günde bir ölçüm önerilsin
@@ -475,6 +491,7 @@ function isFull(d){ return !!d && stepsDone(d)===STEPS.length; }
 function completeStep(id){
   const d=today(); if(d.s[id]) return;
   d.s[id]=1; if(isFull(d)) d.full=1; save();
+  if(isFull(d)) shareMoment();
 }
 function strSecs(d){ const L=LEVEL_INFO[d.lv]; let t=0; d.st.forEach((id,i)=>{ const ex=S_BY_ID[id]; t+=L[2]*(ex.unit==="s"?d.sa[i]*(SIDED[id]?2:1):d.sa[i]*3.5); }); return t+(L[2]*2-1)*L[3]; }
 function cardioSecs(d){ const L=LEVEL_INFO[d.lv]; return L[4]*L[5]+(L[4]-1)*L[6]; }
@@ -513,6 +530,33 @@ const BADGES=[
   {e:"🦾",n:"Daha zor",d:"Zorluğu 2 kez artır",t:()=>S.adj>=2||S.level===3},
   {e:"🚀",n:"1000 puan",d:"1000 puana ulaş",t:s=>s.xp>=1000}
 ];
+
+/* ============ PAYLAŞIM ============ */
+function earnedNames(s){ return BADGES.filter(b=>b.t(s)).map(b=>b.n); }
+function shareStreak(){
+  if(!window.Paylas) return;
+  const s=stats(), got=earnedNames(s).length, done=isFull(S.days[todayKey()]);
+  const card= s.streak>0
+    ? {kicker:"Günlük seri",big:s.streak,unit:"gün",title:done?"Bugünkü antrenman tamam!":"Formda kalmaya devam",
+       text:`🔥 Formda ile ${s.streak} gündür aralıksız antrenman yapıyorum, toplam ${s.mins} dakika ve ${s.reps} tekrar! Her gün 10 dakika, ücretsiz. Sen de katıl:`}
+    : {kicker:"İlerlemem",big:s.mins,unit:"dk",title:"Antrenmana başladım!",
+       text:`💪 Formda ile her gün 10 dakika evde antrenman yapıyorum. Ücretsiz, sen de katıl:`};
+  Paylas.open(Object.assign(card,{name:S.name,sub:`${LEVEL_INFO[S.level][0]} seviye · ısınma, güç, kardiyo ve bir sağlıklı alışkanlık`,
+    stats:[[s.mins,"aktif dakika"],[s.reps,"tekrar"],[got+"/"+BADGES.length,"rozet"]]}));
+}
+function shareBadge(n){
+  const b=BADGES.find(x=>x.n===n); if(!b||!window.Paylas) return;
+  const s=stats();
+  Paylas.open({heading:"Rozetini paylaş",name:S.name,kicker:"Yeni rozet",emoji:b.e,title:b.n,sub:b.d+" ✓",
+    stats:[[s.streak,"gün seri"],[s.mins,"aktif dakika"],[s.xp,"puan"]],
+    text:`🏅 Formda'da "${b.n}" rozetini kazandım! Her gün 10 dakikada daha fit, ücretsiz. Sen de katıl:`});
+}
+function shareMoment(){
+  const s=stats(), got=earnedNames(s), seen=Array.isArray(S.bseen)?S.bseen:[], fresh=got.filter(n=>!seen.includes(n));
+  S.bseen=got; save();
+  if(fresh.length) setTimeout(()=>shareBadge(fresh[fresh.length-1]),1900);
+  else if(MILESTONES.includes(s.streak)) setTimeout(shareStreak,1900);
+}
 
 /* ============ PWA (telefona kurulum) ============ */
 let installEvt=null;
@@ -579,6 +623,7 @@ function renderToday(s){
     html+=`<div class="card done-card"><div class="big-emoji">🎉</div><h2 class="mt8">${s.streak} günlük seri!</h2>
       <p class="muted mt8">Bugün <span class="xp-pop">${ic("zap")}+${dayXP(d)}</span> puan kazandın.</p>
       <div class="countdown"><span>Yeni antrenman</span><b id="countdown">--:--:--</b></div>
+      <div class="share-row"><button class="btn hot" data-action="share">${ic("share")} Başarını paylaş</button></div>
       ${s.due?`<button class="btn primary big mt16" data-action="go" data-view="measure">${ic("activity")} Haftalık ölçümünü yap</button>`:""}</div>`;
   }
   html+=`<div class="steps-list">${STEPS.map((st,i)=>{ const done=!!d.s[st.id]; const meta=st.meta(d);
@@ -846,7 +891,7 @@ function renderProgress(s){
   const notes=Object.entries(S.days).filter(([,d])=>d.note&&d.note.trim()).sort((a,b)=>b[0].localeCompare(a[0]));
   const got=new Set(BADGES.filter(b=>b.t(s)).map(b=>b.n));
   const pct=Math.round((multiplier()-1)*100);
-  $("#view-progress").innerHTML=`<h2 style="margin:6px 2px 14px">İlerlemen</h2>
+  $("#view-progress").innerHTML=`<div class="row" style="margin:6px 2px 14px"><h2 class="grow">İlerlemen</h2><button class="btn hot sm" data-action="share">${ic("share")} Paylaş</button></div>
   <div class="stats">
     <div class="stat hl"><b>${s.streak} 🔥</b><span>günlük seri</span></div>
     <div class="stat"><b>${s.mins}</b><span>aktif dakika</span></div>
@@ -859,8 +904,8 @@ function renderProgress(s){
   <div class="card"><div class="row"><div class="e" style="font-size:28px">${ic("trend")}</div><div class="grow"><b>Seviye: ${LEVEL_INFO[S.level][0]}</b>
     <div class="small muted">Yüklenme: ${pct>=0?"+":""}${pct}% · her 7 tamamlanan günde tekrarlar biraz artar, “Kolaydı / Zordu” cevapların da ayarlar.</div></div></div>
     <div class="small muted mt8">En uzun seri: <b>${s.longest} gün</b> · Tamamlanan gün: <b>${s.full}</b></div></div>
-  <div class="section-title"><h3>Rozetler</h3><span class="tiny muted">${got.size}/${BADGES.length}</span></div>
-  <div class="badges">${BADGES.map(b=>`<div class="badge-it ${got.has(b.n)?"":"lock"}"><div class="e">${b.e}</div><b>${b.n}</b><span>${b.d}</span></div>`).join("")}</div>
+  <div class="section-title"><h3>Rozetler</h3><span class="tiny muted">${got.size}/${BADGES.length}${got.size?" · paylaşmak için dokun":""}</span></div>
+  <div class="badges">${BADGES.map(b=>got.has(b.n)?`<button class="badge-it" data-action="share-badge" data-n="${esc(b.n)}"><div class="e">${b.e}</div><b>${b.n}</b><span>${b.d}</span></button>`:`<div class="badge-it lock"><div class="e">${b.e}</div><b>${b.n}</b><span>${b.d}</span></div>`).join("")}</div>
   ${notes.length?`<div class="section-title"><h3>Alışkanlık defterim</h3><span class="tiny muted">${notes.length} not</span></div>
   <div class="card">${notes.slice(0,60).map(([k,d])=>`<div class="journal-item"><div class="d">${fmt(k,{day:"numeric",month:"long",year:"numeric"})}</div><div class="t">${esc(HABITS[d.h]?.text||"")}</div><p>${esc(d.note)}</p></div>`).join("")}</div>`:""}`;
 }
@@ -882,6 +927,7 @@ function renderSettings(){
   <div class="card"><h3 class="mb12">Görünüm</h3>${seg("set-theme",S.theme,[["auto","Otomatik"],["light","Açık"],["dark","Koyu"]])}</div>
   <div class="card"><h3>Uygulama</h3>
     <div class="set-row"><div class="l"><b>Telefonuna kur</b><span>${isStandalone()?"Zaten uygulama olarak açıksın ✓":"Ana ekrandan tek dokunuşla aç"}</span></div>${isStandalone()?"":`<button class="btn sm primary" data-action="install">Kur</button>`}</div>
+    <div class="set-row"><div class="l"><b>Arkadaşına öner</b><span>Formda'yı WhatsApp, Instagram ve diğerlerinde paylaş</span></div><button class="btn sm hot" data-action="invite" aria-label="Arkadaşına öner">${ic("share")}</button></div>
     <div class="set-row"><div class="l"><b>Yedeği indir</b><span>İlerlemeni dosya olarak sakla</span></div><button class="btn sm" data-action="export" aria-label="Yedeği indir">${ic("download")}</button></div>
     <div class="set-row"><div class="l"><b>Yedekten yükle</b><span>Başka cihazdan taşı</span></div><button class="btn sm" data-action="import" aria-label="Yedekten yükle">${ic("upload")}</button></div>
     <div class="set-row"><div class="l"><b>Nasıl çalışır?</b><span>Kısa tanıtım</span></div><button class="btn sm" data-action="about">Aç</button></div>
@@ -953,6 +999,9 @@ document.addEventListener("click",e=>{
     case "test-save": saveTest(); break;
     case "sw": { const f=flow; if(f.start){ f.val=Math.round((Date.now()-f.start)/1000); f.start=null; keepAwake(false); beep(1046,.3,.3); f.phase="in"; drawTest(); } else { f.start=Date.now(); keepAwake(true); beep(660,.12,.25); say("Başla"); drawTest(); } break; }
     case "cd": { const f=flow; f.end=Date.now()+60000; keepAwake(true); beep(1046,.25,.3); say("Başla"); drawTest(); break; }
+    case "share": shareStreak(); break;
+    case "share-badge": shareBadge(el.dataset.n); break;
+    case "invite": if(window.Paylas) Paylas.invite(); break;
     case "install": doInstall(); break;
     case "hide-install": S.installHidden=true; save(); render(); break;
     case "hide-sug": S.sugHide=todayKey(); save(); render(); break;
@@ -1010,6 +1059,7 @@ setInterval(testTick,200);
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden){ tick(); if(flow&&flow.type==="timer"&&!flow.paused) keepAwake(true); } });
 
 applyTheme();
+if(!Array.isArray(S.bseen)){ S.bseen=earnedNames(stats()); save(); }
 if(!storageOK) $("#storageBanner").classList.add("show");
 const start=location.hash.slice(1);
 go(VIEWS.some(v=>v[0]===start)?start:"today");
