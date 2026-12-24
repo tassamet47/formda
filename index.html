@@ -126,6 +126,8 @@ h3{font-size:17px;font-weight:700}
 .hero>*{position:relative;z-index:1}
 .hero .lv{display:inline-flex;gap:6px;align-items:center;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);padding:4px 10px;border-radius:99px;font-size:13px;font-weight:700}
 .hero .lv svg.i{width:15px;height:15px}
+.hero [data-3d]{position:absolute;z-index:1;right:2px;bottom:4px;width:128px;height:118px}
+.hero .chips{padding-right:104px}
 .hero h1{color:#fff;margin:12px 0 4px;font-size:28px;padding-right:72px}
 .hero p{opacity:.85;font-size:15px;max-width:70%}
 .ring{position:absolute;right:20px;top:20px;width:64px;height:64px}
@@ -617,6 +619,7 @@ function renderToday(s){
   const total=Math.round((WARM_SECS*3+strSecs(d)+cardioSecs(d))/60);
   let html=`<div class="hello"><h2>${greet()} 👋</h2><div class="date">${fmt(tk)}</div></div>
   <div class="hero">
+    <div data-3d="formda"></div>
     <div class="ring"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="#FF5A3C" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off}"/></svg><b>${n}/${STEPS.length}</b></div>
     <span class="lv">${ic("zap")} ${LEVEL_INFO[d.lv][0]}${weeksDone()?` · ${weeksDone()}. hafta`:""}</span>
     <h1>${full?"Bugünkü antrenman tamam!":"Bugünün antrenmanı"}</h1>
@@ -963,7 +966,7 @@ function aboutHTML(){
 /* ---------- Karşılama ---------- */
 let obLevel=1;
 function onboarding(){
-  openSheet(`<div class="center" style="padding-top:6px"><div class="brand" style="justify-content:center;font-size:26px"><span class="logo" style="width:46px;height:46px;border-radius:15px">${ic("dumbbell")}</span>Formda</div>
+  openSheet(`<div class="center" style="padding-top:2px"><div data-3d="formda" style="height:118px;margin:-6px 0 6px"></div><div class="brand" style="justify-content:center;font-size:26px"><span class="logo" style="width:46px;height:46px;border-radius:15px">${ic("dumbbell")}</span>Formda</div>
     <h2 class="mt16">Her gün <span class="mark">10 dakikada</span> daha fit</h2>
     <p class="muted mt8">Isınma, güç, kardiyo ve bir sağlıklı alışkanlık. Ekipmansız, evde. Az ama her gün; güç ve dayanıklılık böyle kazanılır.</p></div>
     <div class="field mt16"><label>Şu anki seviyen ne?</label><div id="obLevels">${levelChoices("ob-level",obLevel)}</div></div>
@@ -1240,5 +1243,6 @@ a[href*="shopier.com"].hg1x-bare{display:inline-flex;align-items:center;gap:.35e
 })();
 </script>
 <!-- HG1X:end -->
+<script src="/hergun1proje/3d.js?v=1" defer></script>
 </body>
 </html>
