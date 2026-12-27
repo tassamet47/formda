@@ -1,7 +1,7 @@
 // Formda — çevrimdışı çalışma (service worker)
 // Sayfa her açılışta önce internetten güncellenir; internet yoksa kayıtlı kopya açılır.
 // İçerikte büyük bir değişiklik yaparsan aşağıdaki sürüm numarasını artır (v1 → v2).
-const CACHE = "formda-v8";
+const CACHE = "formda-v9";
 const CORE = ["./", "./index.html", "./data.js", "./share.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
